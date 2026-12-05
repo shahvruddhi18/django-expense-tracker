@@ -3,6 +3,7 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from .models import Expense
 from .forms import ExpenseForm
+from django.db import models
 
 
 def expense_list(request):
@@ -11,7 +12,11 @@ def expense_list(request):
     expenses = Expense.objects.all().order_by('-date')
 
     if search:
-        expenses = expenses.filter(title__icontains=search)
+     expenses = expenses.filter(
+        models.Q(title__icontains=search) |
+        models.Q(category__icontains=search) |
+        models.Q(description__icontains=search)
+    )
 
     paginator = Paginator(expenses, 5)
     page_number = request.GET.get('page')
