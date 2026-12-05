@@ -7,8 +7,8 @@
 <form method="GET" class="mb-3">
     <div class="input-group">
         <input type="text" name="search" class="form-control"
-               placeholder="Search expense by title..."
-               value="{{ search }}">
+        placeholder="Search by title, category or description..."
+                       value="{{ search }}">
         <button class="btn btn-primary" type="submit">Search</button>
         <a href="{% url 'expense_list' %}" class="btn btn-secondary">Clear</a>
     </div>
