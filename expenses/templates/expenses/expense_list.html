@@ -1,0 +1,105 @@
+{% extends 'expenses/base.html' %}
+
+{% block content %}
+
+<h2 class="mb-3">My Expenses</h2>
+
+<form method="GET" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control"
+               placeholder="Search expense by title..."
+               value="{{ search }}">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a href="{% url 'expense_list' %}" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-bordered table-striped bg-white">
+    <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for expense in page_obj %}
+        <tr>
+            <td>{{ expense.title }}</td>
+            <td>{{ expense.amount }}</td>
+            <td>{{ expense.category }}</td>
+            <td>{{ expense.date }}</td>
+
+            <td>
+                {% if expense.is_paid %}
+                    <span class="badge bg-success">Paid</span>
+                {% else %}
+                    <span class="badge bg-danger">Unpaid</span>
+                {% endif %}
+            </td>
+
+            <td>
+                <a href="{% url 'edit_expense' expense.id %}"
+                   class="btn btn-warning btn-sm">Edit</a>
+
+                <a href="{% url 'delete_expense' expense.id %}"
+                   class="btn btn-danger btn-sm">Delete</a>
+
+                <form method="POST"
+                      action="{% url 'mark_paid' expense.id %}"
+                      class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-sm">
+                        {% if expense.is_paid %}Mark Unpaid{% else %}Mark Paid{% endif %}
+                    </button>
+                </form>
+            </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">
+                No expenses found.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<nav>
+    <ul class="pagination justify-content-center">
+
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?search={{ search }}&page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="page-item disabled">
+            <span class="page-link">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?search={{ search }}&page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+        </li>
+        {% endif %}
+
+    </ul>
+</nav>
+
+{% endblock %}
